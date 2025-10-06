@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Which Dog Are You?</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; background: #f7f7f7; }
+    h1 { text-align: center; }
+    .question { margin: 20px 0; padding: 15px; background: #fff; border-radius: 8px; }
+    .options label { display: block; margin: 5px 0; }
+    button { margin: 20px auto; display: block; padding: 10px 20px; font-size: 16px; }
+    #result { margin-top: 30px; font-size: 18px; font-weight: bold; background: #eaf6ff; padding: 20px; border-radius: 8px; }
+    #result img {
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+<h1>🐶 Which Dog Are You? 🐶</h1>
+<form id="quizForm"></form>
+<button type="button" onclick="submitQuizDeterministic()">Find My Dog!</button>
+<div id="result"></div>
+
+<script>
+
+const questions = [
+  "How do you behave in a group setting?",
+  "Someone insults you. How do you respond?",
+  "What’s your ideal day off?",
+  "When you're stressed, you:",
+  "How would your best friend describe you (if they were honest)?",
+  "You walk into a room. What energy do you bring?",
+  "What’s your approach to work or school?",
+  "What’s your social battery like?",
+  "You’re at a party. What are you doing?",
+  "Be honest: how often do you need attention?",
+  "What’s your toxic trait?",
+  "How do you handle responsibility?"
+];
+
+const options = [
+  ["a) Life of the party, center of attention, confetti explodes when I walk in",
+   "b) Chill and friendly, but I won’t die if nobody notices me",
+   "c) Prefer the corner. With snacks. Talking to one person, max",
+   "d) I don’t go to group settings. I’m not a masochist."],
+   
+  ["a) Bark back louder—how dare they",
+   "b) Calmly roast them with surgical precision",
+   "c) Laugh nervously and internalize it for 10 years",
+   "d) Leave the room and never speak to them again (or anyone who was near them)"],
+
+  ["a) Exploring a new city, trying new things, selfie with a pigeon",
+   "b) Hanging with friends, maybe something mildly competitive",
+   "c) Binge-watching a show and forgetting I exist",
+   "d) Reading, journaling, listening to sad indie folk music no one’s heard of"],
+
+  ["a) Externalize it with action, maybe adrenaline junkie behavior",
+   "b) Talk it out with someone. Or yell into a pillow",
+   "c) Eat snacks and doom-scroll",
+   "d) Disappear for a bit like a cryptid"],
+
+  ["a) Energetic, chaotic, kind of loud but lovable",
+   "b) Loyal, sharp, sarcastic but protective",
+   "c) Sensitive, sweet, occasionally paranoid",
+   "d) Mysterious, aloof, might be planning something"],
+
+  ["a) “What’s up, losers? I’m here.”",
+   "b) “You can trust me with your secrets.”",
+   "c) “Please don’t look at me.”",
+   "d) “I’ve already judged you.”"],
+
+  ["a) I overcommit, overachieve, and burn out gloriously",
+   "b) I get it done well, but only after dramatically procrastinating",
+   "c) I wing it with shocking confidence and hope my charm carries me",
+   "d) I’m good at it but I hate that it defines me"],
+
+  ["a) Unlimited. I’m solar-powered by chaos and other people",
+   "b) Pretty solid, but I need some recharge time",
+   "c) Small. I talk to 3 people and then need to hibernate",
+   "d) I don’t even have a social battery. I’m on airplane mode"],
+
+  ["a) Talking to literally everyone. Even the dog. Especially the dog",
+   "b) Hosting or helping the host while giving side-eye to idiots",
+   "c) Hiding in the kitchen with one other person talking about trauma",
+   "d) Sitting silently in a corner judging the playlist and all of humanity"],
+
+  ["a) Constantly. I will die without it. Probably dramatically.",
+   "b) I like it, but only on my terms",
+   "c) I pretend I don’t, but yes, please notice me",
+   "d) Ew, no. I crave invisibility"],
+
+  ["a) I think I’m everyone’s main character",
+   "b) I gaslight myself into working too hard",
+   "c) I overshare and then disappear",
+   "d) I get smug when I’m right (which is always)"],
+
+  ["a) I take on too much and then make it everyone’s problem",
+   "b) I handle it well but complain for sport",
+   "c) I avoid it until the consequences are visible",
+   "d) I do it quietly and resent everyone for not noticing"]
+];
+
+const MATRIX = {
+  "1": {
+    "a": {"Labrador":2, "Husky":1, "GoldenRetriever":1},
+    "b": {"GoldenRetriever":2, "Labrador":1, "FrenchBulldog":1},
+    "c": {"Cavalier":2, "ShibaInu":1},
+    "d": {"ShibaInu":2, "GermanShepherd":1}
+  },
+  "2": {
+    "a": {"Husky":2, "GermanShepherd":1},
+    "b": {"GermanShepherd":2, "BorderCollie":1},
+    "c": {"Cavalier":2, "ShibaInu":1},
+    "d": {"ShibaInu":2, "BorderCollie":1}
+  },
+  "3": {
+    "a": {"Husky":2, "Labrador":1},
+    "b": {"GoldenRetriever":2, "Labrador":1},
+    "c": {"FrenchBulldog":2, "Cavalier":1},
+    "d": {"ShibaInu":2, "BorderCollie":1}
+  },
+  "4": {
+    "a": {"Husky":2, "Labrador":1},
+    "b": {"GoldenRetriever":2, "Labrador":1},
+    "c": {"FrenchBulldog":2, "Cavalier":1},
+    "d": {"ShibaInu":2, "BorderCollie":1}
+  },
+  "5": {
+    "a": {"Labrador":2, "Husky":1},
+    "b": {"GermanShepherd":2, "BorderCollie":1},
+    "c": {"Cavalier":2, "FrenchBulldog":1},
+    "d": {"ShibaInu":2, "BorderCollie":1}
+  },
+  "6": {
+    "a": {"Husky":2, "Labrador":1},
+    "b": {"GoldenRetriever":2, "GermanShepherd":1},
+    "c": {"Cavalier":2, "ShibaInu":1},
+    "d": {"ShibaInu":2, "BorderCollie":1}
+  },
+  "7": {
+    "a": {"BorderCollie":2, "GermanShepherd":1},
+    "b": {"GoldenRetriever":2, "FrenchBulldog":1},
+    "c": {"Labrador":2, "Husky":1},
+    "d": {"ShibaInu":2, "BorderCollie":1}
+  },
+  "8": {
+    "a": {"Labrador":2, "Husky":1},
+    "b": {"GoldenRetriever":2, "GermanShepherd":1},
+    "c": {"Cavalier":2, "FrenchBulldog":1},
+    "d": {"ShibaInu":2, "BorderCollie":1}
+  },
+  "9": {
+    "a": {"Labrador":2, "GoldenRetriever":1},
+    "b": {"GermanShepherd":2, "BorderCollie":1},
+    "c": {"Cavalier":2, "FrenchBulldog":1},
+    "d": {"ShibaInu":2, "BorderCollie":1}
+  },
+  "10": {
+    "a": {"Labrador":2, "GoldenRetriever":1},
+    "b": {"GoldenRetriever":2, "ShibaInu":1},
+    "c": {"Cavalier":2, "Labrador":1},
+    "d": {"ShibaInu":2, "BorderCollie":1}
+  },
+  "11": {
+    "a": {"Husky":2, "Labrador":1},
+    "b": {"BorderCollie":2, "GermanShepherd":1},
+    "c": {"Cavalier":2, "FrenchBulldog":1},
+    "d": {"ShibaInu":2, "GermanShepherd":1}
+  },
+  "12": {
+    "a": {"Husky":2, "Labrador":1},
+    "b": {"GoldenRetriever":2, "FrenchBulldog":1},
+    "c": {"FrenchBulldog":2, "Cavalier":1},
+    "d": {"BorderCollie":2, "ShibaInu":1}
+  }
+};
+
+const BREEDS = ["Labrador","GoldenRetriever","GermanShepherd","Husky","BorderCollie","ShibaInu","Cavalier","FrenchBulldog"];
+
+const ROASTS = {
+  "Labrador": [
+    "Labrador. You’re the emotional support human for everyone you meet—without ever being asked. People like you because you’re safe, not because you’re interesting.",
+    "Labrador. You radiate 'tries too hard' energy like it’s solar-powered. You're always smiling, even when people are clearly annoyed with you.",
+    "Labrador. You’re that person who apologizes when someone else bumps into you. Built to serve, desperate to please, and somehow proud of being emotionally trampled.",
+    "Labrador. You're everybody’s backup friend. You're liked, sure—but in the same way people like reliable Wi-Fi or tap water: useful, not impressive.",
+    "Labrador. You’d follow anyone who offered you half a compliment and a snack. You're the kind of person who laughs *way* too hard at bad jokes and then says 'I just love making people happy' through tears."
+  ],
+  "GoldenRetriever": [
+    "Golden Retriever. You’re the human equivalent of a yearbook quote that says 'Live. Laugh. Love.' You think loyalty is a personality trait.",
+    "Golden Retriever. You’re aggressively nice in a way that screams, 'Please don’t abandon me.' You’d apologize to someone who insulted your childhood trauma.",
+    "Golden Retriever. You give off strong 'camp counselor who cries after lights-out' energy. Your optimism is a cry for help wearing a friendship bracelet.",
+    "Golden Retriever. You’re the type who gets friendzoned and still offers to drive them to their date. You confuse kindness with connection, and silence with mystery.",
+    "Golden Retriever. You think being 'reliable' makes you deep. You’re emotionally parked in someone else's driveway waiting to be needed."
+  ],
+  "GermanShepherd": [
+    "German Shepherd. You have the emotional availability of a brick wall with a clipboard. You don’t relax, you *patrol*.",
+    "German Shepherd. You act like loyalty is a flex, but it's mostly a trauma response. You’d take a bullet for someone who texted 'k'.",
+    "German Shepherd. You're not 'strong and silent,' you're emotionally undercooked and paranoid. You bond like a CIA agent, not a person.",
+    "German Shepherd. You’re the group’s emotional bodyguard no one hired. Your safe word is hyper-vigilance.",
+    "German Shepherd. You're a burnt-out hall monitor who thinks asking for help is a weakness. You don’t connect—you conduct interrogations with snacks."
+  ],
+  "Husky": [
+    "Husky. You don’t 'have energy,' you *are* energy—unfocused, uninvited, and impossible to mute.",
+    "Husky. You have the attention span of a raccoon in a laser pointer factory. You treat rules like suggestions from people you don’t respect.",
+    "Husky. You think being loud is the same as being deep. You’d start a fight with your own reflection and lose.",
+    "Husky. You’re allergic to peace and biologically engineered for drama. Your coping style is interpretive screaming.",
+    "Husky. You think you’re the life of the party, but you’re really the *incident report*. You don’t live life—you yell at it from across the yard."
+  ],
+  "BorderCollie": [
+    "Border Collie. You’re the gifted child that never emotionally evolved past age 12. Your personality is spreadsheets and subtle resentment.",
+    "Border Collie. You don’t have quirks—you have controlled neuroses with personalized Google Calendars.",
+    "Border Collie. You’re not intelligent—you’re just afraid of failure and deeply caffeinated.",
+    "Border Collie. You walk into rooms like you're grading them. Fun is suspicious. Joy is a distraction.",
+    "Border Collie. You're basically anxiety with a to-do list. Your love language is micromanagement and emotional avoidance."
+  ],
+  "ShibaInu": [
+    "Shiba Inu. You’re not 'independent,' you’re emotionally unavailable with a Wi-Fi connection.",
+    "Shiba Inu. You ghost people in real life. You flirt by insulting people and calling it 'vibes'.",
+    "Shiba Inu. You’re less 'enigmatic' and more 'emotionally illiterate cat with commitment issues'.",
+    "Shiba Inu. You think being hard to read makes you powerful, but it just makes people stop trying.",
+    "Shiba Inu. You could be on fire and still act like other people are being dramatic. You’re a haunted statue with good eyeliner."
+  ],
+  "Cavalier": [
+    "Cavalier. You’re a decorative throw pillow with abandonment issues. Your hobby is loving toxic people and calling it loyalty.",
+    "Cavalier. You fall in love after someone hands you a fork. You think emotional chaos is romance.",
+    "Cavalier. You don’t have boundaries—you have decorative fences that say 'please climb me'.",
+    "Cavalier. You romanticize anxiety like it's poetry. You’re just codependent in a Pinterest outfit.",
+    "Cavalier. You cry when someone says 'we need to talk' even if it’s about dinner plans. You are the human form of a sad playlist."
+  ],
+  "FrenchBulldog": [
+    "French Bulldog. You bring nothing to the table but heavy breathing and strong opinions.",
+    "French Bulldog. You throw tantrums and blame your 'big emotions' like it’s a zodiac sign.",
+    "French Bulldog. You’re stubborn, needy, and somehow still convince people to carry you like a gremlin prince.",
+    "French Bulldog. You act like you're too good for everyone, but panic if you're alone for 5 minutes.",
+    "French Bulldog. You make being annoying seem *fashionable*. Your love language is snacks and passive aggression."
+  ]
+};
+
+const DOG_IMAGES = {
+  "Labrador": "https://images.pexels.com/photos/162149/dog-black-labrador-black-dog-162149.jpeg",
+  "GoldenRetriever": "https://images.pexels.com/photos/2253275/pexels-photo-2253275.jpeg",
+  "GermanShepherd": "https://images.pexels.com/photos/333083/pexels-photo-333083.jpeg",
+  "Husky": "https://images.pexels.com/photos/3196887/pexels-photo-3196887.jpeg",
+  "BorderCollie": "https://images.pexels.com/photos/3523317/pexels-photo-3523317.jpeg",
+  "ShibaInu": "https://images.pexels.com/photos/4588001/pexels-photo-4588001.jpeg",
+  "Cavalier": "https://images.pexels.com/photos/30399682/pexels-photo-30399682.jpeg",
+  "FrenchBulldog": "https://images.pexels.com/photos/160846/french-bulldog-summer-smile-joy-160846.jpeg"
+};
+
+
+function scoreAnswers(choiceLetters) {
+  const totals = Object.fromEntries(BREEDS.map(b => [b, 0]));
+  const primaries = Object.fromEntries(BREEDS.map(b => [b, 0]));
+  choiceLetters.forEach((letter, idx) => {
+    const q = String(idx + 1);
+    const entry = MATRIX[q]?.[letter];
+    if (!entry) return;
+    for (const [breed, pts] of Object.entries(entry)) {
+      totals[breed] += pts;
+      if (pts === 2) primaries[breed] += 1;
+    }
+  });
+  const winner = BREEDS
+    .map(b => ({ b, total: totals[b], primary: primaries[b] }))
+    .sort((x, y) => (
+      y.total - x.total || y.primary - x.primary || BREEDS.indexOf(x.b) - BREEDS.indexOf(y.b)
+    ))[0].b;
+  return { winner, totals, primaries };
+}
+
+function buildQuiz() {
+  const form = document.getElementById("quizForm");
+  questions.forEach((q, i) => {
+    let div = document.createElement("div");
+    div.classList.add("question");
+    let html = `<p><strong>${i+1}. ${q}</strong></p>`;
+    options[i].forEach((opt, j) => {
+      // Use "a", "b", "c", "d" as values
+      const letter = String.fromCharCode(97 + j);
+      html += `<label><input type="radio" name="q${i}" value="${letter}"> ${opt}</label><br>`;
+    });
+    div.innerHTML = html;
+    form.appendChild(div);
+  });
+}
+buildQuiz();
+
+async function submitQuizDeterministic() {
+  const letters = [];
+  for (let i = 0; i < questions.length; i++) {
+    const selected = document.querySelector(`input[name="q${i}"]:checked`);
+    letters.push(selected ? selected.value : null);
+  }
+  if (letters.includes(null)) {
+    alert("Please answer all questions!");
+    document.getElementById("result").innerText = "";
+    return;
+  }
+document.getElementById("result").innerText = "Thinking... 🐾";
+const { winner } = scoreAnswers(letters);
+
+// Pick a random roast from the local ROASTS matrix
+const breedRoasts = ROASTS[winner];
+const randomIndex = Math.floor(Math.random() * breedRoasts.length);
+const roast = breedRoasts[randomIndex];
+const resultDiv = document.getElementById("result");
+resultDiv.innerHTML = `
+  <img src="${DOG_IMAGES[winner]}" alt="${winner}" style="max-width: 300px; display: block; margin: 0 auto 20px; border-radius: 12px;">
+  <p>${roast}</p>
+`;
+
+
+}
+</script>
+</body>
+</html>
